@@ -98,7 +98,10 @@ function render(focus){
    '<div class="choices '+(s.q==='role'?'roles':'binary')+'" role="group" aria-labelledby="step-title"'+(help?' aria-describedby="step-help"':'')+'>'+
    choices.map(([value,label])=>'<button type="button" data-answer="'+value+'">'+label+'</button>').join('')+'</div>';
  }else if(s.r==='contact'){
-  content='<p class="eyebrow">Your next step</p><h1 id="step-title" tabindex="-1">Talk with SAPA Membership</h1><p>We can help you choose the right category before you apply.</p><a class="action" href="'+contact+'" target="_top">Contact SAPA Membership</a>';
+  const dod=Object.fromEntries(history).role==='dod';
+  const title=dod?'Fellow or Federal membership?':'Talk with SAPA Membership';
+  const detail=dod?'The SAPA bylaws list current and retired DoD civilian PAs under both Fellow and Federal membership. Each category has other eligibility requirements. If you are unsure which category fits, SAPA Membership can help.':'We can help you choose the right category before you apply.';
+  content='<p class="eyebrow">Your next step</p><h1 id="step-title" tabindex="-1">'+title+'</h1><p>'+detail+'</p><a class="action" href="'+contact+'" target="_top">Contact SAPA Membership</a>';
  }else{
   const [name,anchor,details]=categories[s.r];
   content='<p class="eyebrow">Recommended membership</p><h1 id="step-title" tabindex="-1">'+name+'</h1><div class="links"><a class="action" href="'+join+'#'+anchor+'" target="_top">See eligibility and current dues</a></div>'+
