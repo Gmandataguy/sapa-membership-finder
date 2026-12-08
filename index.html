@@ -99,6 +99,7 @@ function decide(a){
  if(role==='fed')return {r:armyChapter?'federal':'affiliate'};
  return {r:armyChapter?'civilian':'affiliate'};
 }
+const fellowEligibility = "<details style=\"margin:12px 0\"><summary>Fellow eligibility (SAPA bylaws)</summary><p>Fellow members (F) must be:</p><ul><li>A graduate from an ARC-PA accredited Physician Associate/Assistant (PA) training program.</li><li>Commissioned as a PA in the Active Army, National Guard, or Reserves or honorably Retired PA from one of these branches of service.</li><li>Employed or retired as a DoD Civilian PA.</li><li>A current member of the American Academy of Physician Associates (AAPA) and designate “ARMY” as their Constituent Chapter.</li></ul><p>PAs who are civilian-trained and serving in the Active Army, National Guard, or Army Reserve and who meet all other criteria for SAPA Fellow members may be Fellow members of SAPA.</p></details>";
 function resultReason(a,r){
  const role=effectiveRole(a);
  if(r==='ipap')return 'This category is for students currently enrolled in IPAP.';
@@ -144,6 +145,7 @@ function render(focus){
     '<h2 style="margin-top:12px">Member rights</h2><ul>'+details.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
  }
  if(s.r&&s.r!=='contact')content+='<p class="help" style="margin-top:12px">SAPA reviews all applications. <a href="'+bylaws+'" target="_top">See Article X of the bylaws</a>.</p>';
+ if(['fellow','dodoptions','dodassociate'].includes(s.r))content+=fellowEligibility;
  if(history.length)content+='<div class="secondary"><button type="button" data-nav="back">Back</button><button type="button" data-nav="reset">Start over</button></div>';
  finder.innerHTML=content;
  if(focus)finder.querySelector('#step-title').focus();
