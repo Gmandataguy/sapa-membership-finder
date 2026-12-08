@@ -1,0 +1,358 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAPA Membership Category Finder</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap");
+    :root {
+      color-scheme: light;
+      --text: #2C353A;
+      --muted: #505950;
+      --cream: #F7F4EC;
+      --paper: #FFFFFF;
+      --line: #D7D0C2;
+      --control: #847D70;
+      --navy: #174C78;
+      --navy-dark: #113857;
+      --warn: #785313;
+      --error: #8B3028;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--text); font: 400 16px/1.55 "Open Sans", Arial, Helvetica, sans-serif; }
+    .container { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 24px) 20px; }
+    header { padding: clamp(17px, 3vw, 24px); margin: 0 0 16px; background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+    .title { font-size: clamp(24px, 4vw, 31px); font-weight: 600; line-height: 1.23; margin: 0 0 6px; }
+    .subtitle { margin: 0; color: var(--text); max-width: 62ch; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card { min-width: 0; grid-column: 1 / -1; padding: clamp(14px, 2.5vw, 20px); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+    @media (min-width: 700px) { .card.half { grid-column: span 1; } }
+    h2 { font-size: clamp(20px, 3.25vw, 24px); font-weight: 600; line-height: 1.25; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .row { display: flex; flex-wrap: wrap; gap: 0 20px; }
+    .row > .field { flex: 1 1 235px; min-width: 0; }
+    .field { margin: 0 0 12px; min-width: 0; }
+    .card .field:last-child { margin-bottom: 0; }
+    .field > .label { display: block; font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .muted, .help, footer { color: var(--muted); }
+    .small, .help, footer { font-size: .9375rem; }
+    .help { margin-top: 8px; }
+    input[type="number"], select { font: inherit; color: var(--text); background: var(--paper); border: 1px solid var(--control); border-radius: 6px; min-height: 44px; padding: 8px 11px; width: 9rem; max-width: 100%; }
+    .option-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .option { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--control); border-radius: 6px; cursor: pointer; background: var(--paper); }
+    .option-group:has(input[name="affiliation"]) { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 700px) { .option-group:has(input[name="affiliation"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    input[type="radio"] { flex: 0 0 auto; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--navy); }
+    .option:hover { background: #F5F5F2; }
+    .option:has(:checked) { border-color: var(--navy); background: #ECF2F7; }
+    :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+    .option:has(:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
+    .badge, .tag { display: inline-block; padding: 3px 8px; color: var(--navy-dark); background: #EEF3F7; border: 1px solid #AFC0CE; border-radius: 5px; font-size: .875rem; font-weight: 600; }
+    .badge { margin-left: 4px; }
+    .tag { margin: 0 5px 4px 0; }
+    .output { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--cream); overflow-wrap: anywhere; }
+    .output h3 { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
+    .output ul { margin: 5px 0 0; padding-left: 22px; }
+    .note { background: var(--paper); border-left: 3px solid var(--line); padding: 9px 11px; margin-top: 9px; font-size: .9375rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    button { border: 1px solid var(--navy); background: var(--paper); color: var(--navy); min-height: 44px; padding: 9px 14px; border-radius: 8px; cursor: pointer; font: 700 1rem/1.35 "Open Sans", Arial, Helvetica, sans-serif; }
+    button.primary { background: var(--navy); color: var(--paper); }
+    button:not(.primary):hover { background: #ECF2F7; }
+    button.primary:not(:disabled):hover { background: var(--navy-dark); }
+    button:disabled { cursor: not-allowed; color: #505950; background: #ECEBE6; border-color: var(--line); }
+    .hidden { display: none !important; }
+    .warning { color: var(--warn); }
+    .error { color: var(--error); }
+    a { color: var(--navy); text-decoration: underline; text-underline-offset: .16em; }
+    footer { margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="title">SAPA Membership Category Finder</h1>
+      <p class="subtitle">Answer a few questions to find your SAPA membership category.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card half" aria-labelledby="section-dues">
+        <h2 id="section-dues">Membership dues</h2>
+        <p class="subtitle">See <a href="https://sapa.mypanetwork.com/page/906-join-sapa" target="_blank" rel="noopener">Join SAPA</a> for current dues and membership options.</p>
+      </section>
+
+      <section class="card half" aria-labelledby="section-student">
+        <h2 id="section-student">Student Status</h2>
+        <div class="field">
+          <div class="label">Are you currently a PA student?</div>
+          <div class="option-group">
+            <label class="option"><input type="radio" name="is_student" value="yes"> Yes</label>
+            <label class="option"><input type="radio" name="is_student" value="no"> No</label>
+          </div>
+        </div>
+
+        <div id="student-branch" class="hidden">
+          <div class="field">
+            <div class="label">Are you an IPAP PA student?</div>
+            <div class="option-group">
+              <label class="option"><input type="radio" name="is_ipap" value="yes"> Yes</label>
+              <label class="option"><input type="radio" name="is_ipap" value="no"> No</label>
+            </div>
+            <div class="help">IPAP = Interservice Physician Assistant Program</div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="section-nonstudent">
+        <h2 id="section-nonstudent">If you are <em>not</em> a current student</h2>
+        <div class="field">
+          <div class="label">Have you graduated from an ARC-PA-accredited PA program?</div>
+          <div class="option-group">
+            <label class="option"><input type="radio" name="is_grad" value="yes"> Yes</label>
+            <label class="option"><input type="radio" name="is_grad" value="no"> No</label>
+          </div>
+        </div>
+
+
+        <div class="field">
+          <div class="label">Which best describes your current/most recent role?</div>
+          <div class="option-group">
+            <label class="option"><input type="radio" name="affiliation" value="army"> Commissioned Army PA (Active Army, Army National Guard or Army Reserve), or honorably retired Army PA</label>
+            <label class="option"><input type="radio" name="affiliation" value="fed"> PA employed by or retired from another federal branch or agency (for example, VA, Public Health Service, Air Force or Navy)</label>
+            <label class="option"><input type="radio" name="affiliation" value="civilian"> Civilian PA with no military affiliation who does not fit the Federal category</label>
+            <label class="option"><input type="radio" name="affiliation" value="affiliate_pa"> PA who does not fit the Army, Federal or Civilian categories</label>
+            <label class="option"><input type="radio" name="affiliation" value="supporter"> I am not a PA and want to support SAPA</label>
+            <label class="option"><input type="radio" name="affiliation" value="dod"> Current or retired DoD civilian PA</label>
+            <label class="option"><input type="radio" name="affiliation" value="separated"> Former Army PA who separated without retiring</label>
+            <label class="option"><input type="radio" name="affiliation" value="other"> Other / Unsure</label>
+          </div>
+        </div>
+
+        <div id="aapa-sapa" class="hidden">
+          <div class="row">
+            <div class="field">
+              <div class="label">Are you an AAPA member?</div>
+              <div class="option-group">
+                <label class="option"><input type="radio" name="is_aapa" value="yes"> Yes</label>
+                <label class="option"><input type="radio" name="is_aapa" value="no"> No</label>
+              </div>
+            </div>
+            <div class="field">
+              <div class="label">Have you selected ARMY (SAPA) as your AAPA constituent chapter?</div>
+              <div class="option-group">
+                <label class="option"><input type="radio" name="designate_sapa" value="yes"> Yes</label>
+                <label class="option"><input type="radio" name="designate_sapa" value="no"> No</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="section-result">
+        <h2 id="section-result">Result</h2>
+        <div id="output" class="output" role="status" aria-live="polite">
+          <h3>Complete the questions to see your category.</h3>
+          <div class="small muted">This will update automatically.</div>
+        </div>
+        <div class="actions">
+          <button id="copyBtn" class="primary" disabled>Copy Result</button>
+          <button id="resetBtn">Reset Form</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="small">
+      <div>Note: This tool summarizes SAPA membership criteria. If more than one category fits, contact SAPA Membership before applying.</div>
+    </footer>
+  </div>
+
+  <script>
+    const rights = {
+      "Student — IPAP": {
+        rights: [
+          "No voting rights for Society or Academy matters",
+          "May address the Society with consent from membership",
+          "Free during IPAP; +1 free year after PANCE/NCCPA (with proof)"
+        ]
+      },
+      "Student — Non-IPAP": {
+        rights: [
+          "No voting rights for Society or Academy matters",
+          "May address the Society with consent from membership"
+        ]
+      },
+      "Fellow": {
+        rights: [
+          "May vote for SAPA officers and on SAPA and AAPA issues",
+          "May make motions and participate in discussions",
+          "Fellows may hold elected or appointed offices; Federal and Civilian Component members may also serve as Director At-Large"
+        ]
+      },
+      "Associate": {
+        rights: [
+          "May vote for SAPA officers and on SAPA issues, but not on AAPA issues or for AAPA delegates",
+          "May make motions and participate in discussions",
+          "Not eligible to hold office unless later qualifying as Fellow"
+        ]
+      },
+      "Federally Employed PA": {
+        rights: [
+          "May vote for SAPA officers and on SAPA and AAPA issues",
+          "May make motions and participate in discussions",
+          "Eligible to serve on the Board as Director At-Large"
+        ]
+      },
+      "Civilian Component": {
+        rights: [
+          "May vote for SAPA officers and on SAPA and AAPA issues",
+          "May make motions and participate in discussions",
+          "Eligible to serve on the Board as Director At-Large"
+        ]
+      },
+      "Affiliate": {
+        rights: [
+          "No voting rights and cannot participate in SAPA affairs",
+          "May attend SAPA events and receive the newsletter",
+          "May address membership with approval from the SAPA President or Board",
+          "Receives the same discounts as Fellows on SAPA conference registration and other SAPA functions"
+        ]
+      }
+    };
+
+    function getRadio(name) {
+      const node = document.querySelector('input[name="' + name + '"]:checked');
+      return node ? node.value : null;
+    }
+
+    function show(id, on) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden', !on);
+    }
+
+    function computeCategory() {
+      const output = document.getElementById('output');
+      const copyBtn = document.getElementById('copyBtn');
+
+
+      const isStudent = getRadio('is_student');
+      const isIPAP = getRadio('is_ipap');
+
+      const isGrad = getRadio('is_grad');
+
+      const affiliation = getRadio('affiliation');
+      const isAAPA = getRadio('is_aapa');
+      const designateSAPA = getRadio('designate_sapa');
+
+      // Toggle visibility of conditional rows
+      show('student-branch', isStudent === 'yes');
+      // AAPA/SAPA questions matter for PA roles (army, fed, civilian)
+      const needsAAPA = isStudent === 'no' && isGrad === 'yes' && ['army','fed','civilian'].includes(affiliation);
+      show('aapa-sapa', needsAAPA);
+
+      let category = null;
+      let notes = [];
+
+      // Student path
+      if (isStudent === 'yes') {
+        if (isIPAP === 'yes') {
+          category = 'Student — IPAP';
+          notes.push('Free during IPAP. +1 additional free year after PANCE/NCCPA certification (start = NCCPA date; contact SAPA with proof).');
+        } else if (isIPAP === 'no') {
+          category = 'Student - Non-IPAP';
+        } else {
+          // Waiting for IPAP yes/no
+          output.innerHTML = '<h3>Almost there…</h3><div class="muted">Confirm whether you are an IPAP student.</div>';
+          copyBtn.disabled = true;
+          return;
+        }
+      } else if (isStudent === 'no') {
+        const guided = (title, detail) => {
+          output.innerHTML = '<h3>' + title + '</h3><div class="muted">' + detail + '</div>';
+          copyBtn.disabled = true;
+        };
+        const contact = '<a href="https://sapa.mypanetwork.com/contact" target="_blank" rel="noopener">Contact SAPA Membership</a>';
+        if (!affiliation) return guided('Choose your PA or supporter category', 'Select the option that best describes you.');
+        if (['dod','separated','other'].includes(affiliation)) {
+          return guided('Talk with SAPA Membership', contact + ' for help choosing the right category.');
+        }
+        if (affiliation === 'supporter' || affiliation === 'affiliate_pa') {
+          category = 'Affiliate';
+        } else {
+          if (!isGrad) return guided('One more detail', 'Tell us whether you graduated from an ARC-PA-accredited PA program.');
+          if (isGrad === 'no') {
+            return guided('Talk with SAPA Membership', contact + ' to review your eligibility.');
+          } else {
+            if (!isAAPA || (isAAPA === 'yes' && !designateSAPA)) {
+              return guided('One more detail', 'Answer the AAPA membership and ARMY chapter questions that apply to you.');
+            }
+            const armyChapter = isAAPA === 'yes' && designateSAPA === 'yes';
+            if (affiliation === 'army') category = armyChapter ? 'Fellow' : 'Associate';
+            if (affiliation === 'fed') category = armyChapter ? 'Federally Employed PA' : 'Affiliate';
+            if (affiliation === 'civilian') category = armyChapter ? 'Civilian Component' : 'Affiliate';
+          }
+        }
+      } else {
+        output.innerHTML = '<h3>Start above</h3><div class="muted">Are you currently a PA student?</div>';
+        copyBtn.disabled = true;
+        return;
+      }
+
+      // Build result HTML
+      const rightsList = rights[category] ? rights[category].rights : [];
+      let rightsHTML = rightsList.length
+        ? '<ul>' + rightsList.map(r => '<li>' + r + '</li>').join('') + '</ul>'
+        : '';
+
+      let noteHTML = '';
+      if (notes.length) noteHTML += '<div class="note">' + notes.join('<br>') + '</div>';
+
+      output.innerHTML = `
+        <h3>Recommended Category: <strong>${category || '—'}</strong></h3>
+        <div class="help" style="margin-top:8px">If this doesn’t look right, review your answers above.</div>
+        <div style="margin-top:10px">
+          <div class="muted">Rights & Eligibility</div>
+          ${rightsHTML}
+        </div>
+        ${noteHTML}
+      `;
+
+      copyBtn.disabled = false;
+    }
+
+    function resetForm() {
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      ['student-branch','aapa-sapa'].forEach(id => show(id, false));
+      document.getElementById('output').innerHTML = '<h3>Complete the questions to see your category.</h3><div class="small muted">This will update automatically.</div>';
+      document.getElementById('copyBtn').disabled = true;
+    }
+
+    function copyResult() {
+      const output = document.getElementById('output');
+      const text = output.innerText
+        .replace(/\n\n/g, '\n')
+        .trim();
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = original, 1200);
+      });
+    }
+
+    // Wire events
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+      if (target.matches('input[type="radio"], input[type="number"], select')) {
+        computeCategory();
+      }
+    });
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    document.getElementById('copyBtn').addEventListener('click', copyResult);
+
+    // Initial render
+    computeCategory();
+  </script>
+</body>
+</html>
