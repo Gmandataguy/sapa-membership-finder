@@ -2,159 +2,131 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAPA Membership Category Finder</title>
 <style>
-:root{color-scheme:light;--navy:#174c78;--dark:#143958;--cream:#f7f4ec;--line:#d7d0c2;--text:#2c353a;--muted:#505950}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;color:var(--text);background:#fff;font:400 16px/1.5 "Open Sans",Arial,Helvetica,sans-serif}
-main{max-width:900px;margin:auto;padding:2px 2px 12px}
-.eyebrow{margin:0 0 6px;font-size:.875rem;font-weight:700;color:var(--navy)}
-.card{border:1px solid var(--line);border-radius:8px;background:var(--cream);padding:clamp(14px,3vw,24px)}
-h1{font-size:clamp(21px,4vw,28px);line-height:1.22;margin:0 0 12px;font-weight:700;overflow-wrap:anywhere}
-h2{font-size:1rem;margin:0 0 4px}
-p{margin:0 0 12px}
-ul{margin:0 0 12px;padding-left:22px}
-li+li{margin-top:3px}
-.choices{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
-.choices.binary{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px}
-@media(min-width:690px){.choices.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-button,.action{font:inherit;font-weight:700;min-height:44px;border-radius:6px;border:1px solid var(--navy);padding:7px 12px;display:inline-flex;align-items:center;color:var(--navy);background:#fff;cursor:pointer;text-align:left;overflow-wrap:anywhere}
-.choices button{width:100%}
-button:hover,.action:hover{background:#eaf1f7}
-.action{color:#fff;background:var(--navy);text-decoration:underline;text-underline-offset:.15em}
-.action:hover{color:#fff;background:var(--dark)}
-.secondary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.secondary button{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:.15em}
-.secondary button:hover{background:#eaf1f7}
-:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
-.help{font-size:.9375rem;color:var(--muted)}
-.links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.links a:not(.action){color:var(--navy);display:inline-flex;min-height:44px;align-items:center;text-underline-offset:.15em}
+*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:#26353c;font:17px/1.55 "Open Sans",system-ui,sans-serif}main{max-width:780px;margin:auto;padding:clamp(14px,4vw,35px)}header{background:#153c55;color:#fff;border-top:4px solid #c3a666;border-radius:12px;padding:clamp(18px,4vw,30px)}header p{margin:.25em 0 0}.brand{font-weight:700;font-size:.85rem;letter-spacing:.025em}h1{font-size:clamp(1.65rem,5vw,2.4rem);line-height:1.15;margin:.2em 0 .35em}h2{line-height:1.25;margin:0 0 .55em;font-size:1.4rem}h3{margin:1em 0 .25em;font-size:1.05rem}p,ul{margin:.45em 0}.panel{margin-top:16px;background:#fff;border:1px solid #d7d0c2;border-radius:12px;padding:clamp(16px,4vw,28px)}.options{display:grid;gap:9px;margin-top:14px}.options button{background:#f7fafc;color:#163f63;text-align:left;border:1px solid #adbfcc;border-radius:8px;padding:10px 13px;font:inherit;font-weight:650;min-height:46px}.options button:hover{background:#e9f1f7}.nav{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}button,summary{cursor:pointer}.nav button{font:inherit;font-weight:650;border:0;color:#174c78;background:transparent;text-decoration:underline;padding:8px 4px}a{color:#174c78;text-underline-offset:3px}a.cta{display:inline-block;background:#174c78;color:#fff;padding:8px 14px;border-radius:7px;font-weight:700;margin-top:6px}.tag{color:#3a5262;font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em;margin:0 0 .35em}.compare{border:1px solid #cbd7df;border-radius:9px;background:#f7fafc;padding:12px 15px;margin-top:12px}details{margin-top:13px}summary{color:#174c78;font-weight:650}footer{margin-top:16px;font-size:.9rem}:focus-visible{outline:3px solid #855015;outline-offset:3px}.panel h2:focus{outline:none}li+li{margin-top:.25em}
 </style>
 </head>
-<body>
-<main><section id="finder" class="card" aria-label="SAPA membership category finder">
-<noscript><p>Use the <a href="https://sapa.mypanetwork.com/page/906-join-sapa" target="_top">SAPA membership descriptions</a> to compare categories and dues.</p></noscript>
-</section></main>
+<body><main>
+<header><p class="brand">Society of Army Physician Associates</p><h1>Find your SAPA membership category</h1><p>Answer a few questions to see which category fits and how to join.</p></header>
+<section class="panel" id="finder" aria-label="Membership questions"></section>
+<noscript><p><a href="https://sapa.mypanetwork.com/page/906-join-sapa">See membership categories and dues</a>.</p></noscript>
+<footer><a href="https://sapa.mypanetwork.com/bylaws-and-meeting-minutes/2950-bylaws-from-07-12-2025">SAPA bylaws</a></footer>
+</main>
 <script>
-'use strict';
-const join='https://sapa.mypanetwork.com/page/906-join-sapa';
-const contact='https://sapa.mypanetwork.com/contact';
-const chapterGuide='https://sapa.mypanetwork.com/physician-assistant-news/3220-select-army-as-your-official-hod-representation-on-your-aapa-profile';
-const both=['May vote for officers and on SAPA and AAPA matters.','May make motions at SAPA meetings.'];
-const bylaws='https://sapa.mypanetwork.com/bylaws-and-meeting-minutes/2950-bylaws-from-07-12-2025';
-const student=['May not vote or make motions.','May address the membership with its consent.'];
-const categories={
- ipap:['Student (IPAP)','student-membership',[...student,'Free during IPAP; one additional free year after PANCE and NCCPA certification with proof.']],
- nonipap:['Student (non-IPAP)','student-membership',student],
- fellow:['Fellow','fellow',[...both,'May hold elected or appointed office, subject to the requirements for the position.']],
- associate:['Associate','associate',['May vote for SAPA officers and on SAPA matters, but not on AAPA matters or for AAPA delegates.','May make motions at SAPA meetings.','May not hold office as an Associate.']],
- federal:['Federal PA','federal-pa',[...both,'May serve as Director At-Large.']],
- civilian:['Civilian Component','civilian-component',[...both,'May serve as Director At-Large.']],
- affiliate:['Affiliate','affiliate',['May attend SAPA events and receive the newsletter.','Receives the same discounts as Fellows on SAPA conference registration and other SAPA functions.','May not vote or take part in conducting SAPA affairs. May address the membership with approval from the SAPA President or Board.']]
+"use strict";
+const join="https://sapa.mypanetwork.com/page/906-join-sapa";
+const help="https://sapa.mypanetwork.com/page/1732-renewal-and-account-help";
+const guide="https://sapa.mypanetwork.com/physician-assistant-news/3220-select-army-as-your-official-hod-representation-on-your-aapa-profile";
+const commonRights="You may vote for SAPA officers and on SAPA and AAPA issues, and make motions at SAPA meetings.";
+const atLarge="You may serve as a Director At-Large if you meet the requirements for that position.";
+const rights={
+  fellow:commonRights+" You may run for President-Elect, Secretary, Treasurer, director of your component, or Director At-Large if you meet the requirements for that position. You may also serve in an appointed director role: Conference, Membership, or Executive.",
+  associate:"You may vote for SAPA officers and on SAPA issues, and make motions at SAPA meetings. You cannot vote on AAPA issues or for AAPA delegates, or hold SAPA office unless you qualify as a Fellow.",
+  federal:commonRights+" "+atLarge,
+  civilian:commonRights+" "+atLarge,
+  affiliate:"You may receive the SAPA newsletter, attend meetings and events, and receive the same SAPA conference and event discounts as Fellows. You may address SAPA with approval from the President or Board. You cannot vote or make motions at SAPA meetings. You may take part in Component Chapter activities, but you cannot vote on SAPA or AAPA matters.",
+  student:"You cannot vote or make motions. You may address SAPA with the consent of the members."
 };
-const yesno=[['yes','Yes'],['no','No']];
-const questions={
- student:['Are you currently a PA student?',yesno],
- ipap:['Are you enrolled in IPAP?',yesno,'IPAP is the Interservice Physician Assistant Program.'],
- role:['Which best describes you?',[
-  ['army','Commissioned Army PA (Active, Guard or Reserve), or honorably retired Army PA'],
-  ['fed','PA for another federal service or agency (VA, Navy, Air Force, etc.), current or retired'],
-  ['civilian','Civilian PA with no military affiliation who does not qualify as a Federal PA'],
-  ['dod','Current or retired DoD civilian PA'],
-  ['separated','Former commissioned Army PA who separated without retiring'],
-  ['affiliate_pa','PA who does not fit one of the categories above'],
-  ['supporter','Not a PA, but want to support SAPA'],
-  ['other','Not sure']
- ],'If you served as a commissioned Army PA, choose the Army option that fits your service, even if you now work as a federal civilian PA.'],
- grad:['Did you graduate from an ARC-PA-accredited PA program?',[...yesno,['unsure','Not sure']]],
- aapa:['Are you currently an AAPA member?',yesno],
- chapter:['Is ARMY selected for House of Delegates representation on your AAPA profile?',yesno]
+const names={fellow:"Fellow",associate:"Associate",federal:"Federally Employed or Retired PA",civilian:"Civilian Component",affiliate:"Affiliate",student:"Student"};
+const roleOptions=[
+ ["army","Commissioned Army PA (Active Army, Army National Guard, or Army Reserve), or honorably retired Army PA"],
+ ["former","Former commissioned Army PA who separated without retiring"],
+ ["dod","Current or retired DoD civilian PA"],
+ ["federal","Current or retired PA with another federal agency or service"],
+ ["civilian","Civilian PA with no military affiliation"],
+ ["other","PA with a different background"],
+ ["supporter","Not a PA, but I want to support SAPA"],
+ ["unsure","Not sure"]
+];
+const roleReasons={
+ army:"You are a commissioned Army PA or honorably retired as an Army PA.",
+ former:"You served as a commissioned Army PA.",
+ dod:"You work or retired as a DoD civilian PA.",
+ federal:"You work or retired as a PA with another federal agency or service.",
+ civilian:"You are a civilian PA with no military affiliation."
 };
-// Article X §§ III–VI, X–XII, adopted July 12, 2025.
-function effectiveRole(a){return a.role==='separated'?'army':a.role;}
-function decide(a){
- if(!a.student)return {q:'student'};
- if(a.student==='yes')return a.ipap?{r:a.ipap==='yes'?'ipap':'nonipap'}:{q:'ipap'};
- if(!a.role)return {q:'role'};
- const role=effectiveRole(a);
- if(role==='other'||role==='unsure')return {r:'contact'};
- if(['supporter','affiliate_pa'].includes(role))return {r:'affiliate'};
- if(!a.grad)return {q:'grad'};
- if(a.grad==='unsure')return {r:'contact'};
- if(a.grad==='no')return {r:'affiliate'};
- if(!a.aapa)return {q:'aapa'};
- if(a.aapa==='yes'&&!a.chapter)return {q:'chapter'};
- const armyChapter=a.aapa==='yes'&&a.chapter==='yes';
- if(role==='dod')return {r:armyChapter?'dodoptions':'dodassociate'};
- if(role==='army')return {r:armyChapter?'fellow':'associate'};
- if(role==='fed')return {r:armyChapter?'federal':'affiliate'};
- return {r:armyChapter?'civilian':'affiliate'};
+const yesNo=[["yes","Yes"],["no","No"]];
+const start={step:"student"};
+let state={...start},history=[];
+const root=document.getElementById("finder");
+function link(url,label,cls=""){return '<a href="'+url+'"'+(cls?' class="'+cls+'"':'')+(url===guide?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';}
+function detail(title,body){return '<details><summary>'+title+'</summary><p>'+body+'</p></details>';}
+function question(title,options,info=""){return {title,options,body:info};}
+function result(card,title,why,extra="",options=[]){
+ const academy=["fellow","federal","civilian"].includes(card)?'<p>The SAPA Board selects the Society’s delegates to the AAPA House of Delegates.</p>':"";
+ return {title,options,body:'<h3>Why this fits</h3><p>'+why+'</p><h3>Voting and participation</h3><p>'+rights[card]+'</p>'+academy+'<h3>Dues and how to join</h3><p>'+link(join,"See current dues and how to join","cta")+'</p><p>The SAPA Membership Director, the Board of Directors, or both must approve your application.</p>'+extra};
 }
-const fellowEligibility = "<details style=\"margin:12px 0\"><summary>Fellow eligibility (SAPA bylaws)</summary><p>Fellow members (F) must be:</p><ul><li>A graduate from an ARC-PA accredited Physician Associate/Assistant (PA) training program.</li><li>Commissioned as a PA in the Active Army, National Guard, or Reserves or honorably Retired PA from one of these branches of service.</li><li>Employed or retired as a DoD Civilian PA.</li><li>A current member of the American Academy of Physician Associates (AAPA) and designate “ARMY” as their Constituent Chapter.</li></ul><p>PAs who are civilian-trained and serving in the Active Army, National Guard, or Army Reserve and who meet all other criteria for SAPA Fellow members may be Fellow members of SAPA.</p></details>";
-function resultReason(a,r){
- const role=effectiveRole(a);
- if(r==='ipap')return 'This category is for students currently enrolled in IPAP.';
- if(r==='nonipap')return 'This category is for PA students enrolled in a program other than IPAP.';
- if(r==='fellow')return 'Your Army PA service, accredited PA education, and AAPA membership with ARMY selected point to Fellow membership.';
- if(r==='federal')return 'Your federal PA work, accredited PA education, and AAPA membership with ARMY selected point to Federal PA membership.';
- if(r==='civilian')return 'Your civilian PA background, accredited PA education, and AAPA membership with ARMY selected point to Civilian Component membership.';
- if(role==='supporter')return 'You can support SAPA as an Affiliate without being a PA.';
- if(role==='affiliate_pa')return 'Affiliate is open to PAs who do not qualify for Fellow or Associate membership.';
- if(a.grad==='no')return 'You can apply as an Affiliate. Fellow, Associate, Federal PA, and Civilian Component require graduation from an ARC-PA-accredited PA program. Affiliate does not.';
- const missing=a.aapa==='no'?'you are not currently an AAPA member':'ARMY is not selected on your AAPA profile';
- const other=role==='army'?'Fellow':role==='fed'?'Federal PA':'Civilian Component';
- const suggested=r==='associate'?'Associate fits your Army PA background':'Affiliate is an option';
- return suggested+' because '+missing+'. '+other+' membership requires current AAPA membership with ARMY selected.';
+function missing(s){return s.reason==="aapa"?"You are not currently an AAPA member.":s.reason==="chapter"?"You have not selected ARMY as your constituent chapter in your AAPA profile.":"";}
+function view(s){
+ switch(s.step){
+ case "student": return question("Are you currently a PA student?",yesNo);
+ case "ipap": return question("Are you enrolled in the Interservice Physician Assistant Program (IPAP)?",yesNo);
+ case "role": return question("Which best describes you?",roleOptions,'<p>If you served as a commissioned Army PA, choose the Army option that describes your service. You can compare other categories after you see your result.</p>');
+ case "accreditation": return question("Did you graduate from an ARC-PA-accredited PA program?",[...yesNo,["unsure","Not sure"]],detail("What is ARC-PA?","ARC-PA accredits PA education programs. If you are not sure whether your program was accredited, select Not sure."));
+ case "aapa": return question("Are you currently a member of the American Academy of Physician Associates (AAPA)?",yesNo);
+ case "chapter": return question("Is ARMY selected as your constituent chapter in your AAPA profile?",yesNo,detail("Where do I check?",link(guide,"See how to select ARMY in your AAPA profile (opens in a new tab)")+"."));
+ case "compare": return question("Do either of these describe your PA work?",[["dod","Current or retired DoD civilian PA"],["federal","Current or retired PA with another federal agency or service"],["neither","Neither"],["unsure","Not sure"]],"<p>Fellow is still your recommended category.</p>");
+ case "contact": return {title:"Contact SAPA Membership",options:[],body:'<p>'+(s.reason==="education"?"If you are unsure whether your PA program was accredited, SAPA Membership can help you check which category fits.":"If you are not sure which description matches your PA work or military affiliation, SAPA Membership can help you choose.")+'</p><p>'+link(help,"Get membership help","cta")+'</p>'};
+ case "result": {
+  const id=s.card, role=roleReasons[s.role]||"";
+  const credentials="You graduated from an ARC-PA-accredited PA program, are a current AAPA member, and have selected ARMY as your constituent chapter.";
+  if(id==="fellow")return result(id,"Fellow membership",role+" "+credentials,
+    s.note?'<p>'+s.note+'</p>':"",[["compare","Compare another category"]]);
+  if(id==="associate"){
+    const extra=(s.reason==="chapter"?'<p>'+link(guide,"See how to select ARMY (opens in a new tab)")+'</p>':"")+
+    (s.role==="dod"?'<p>'+link(help,"Get membership help")+'</p>':"");
+    return result(id,s.role==="dod"?"Associate membership may fit":"Associate membership",role+" You graduated from an ARC-PA-accredited PA program. "+missing(s)+" "+(s.role==="dod"?"Ask SAPA Membership whether you meet the remaining Fellow requirements for Associate membership.":"If that changes, you can review Fellow membership."),extra);
+  }
+  if(id==="federal"||id==="civilian")return result(id,names[id]+" membership",role+" "+credentials);
+  if(id==="student")return result(id,"Student membership",s.role==="ipap"?"You are enrolled in the Interservice Physician Assistant Program (IPAP).":"You are enrolled in a PA program other than IPAP. You do not need to be on track for an Army commission.");
+  if(id==="affiliate"){
+    const why=s.reason==="aapa"||s.reason==="chapter"?missing(s)+" You can still apply as an Affiliate.":
+     s.reason==="education"?"You said you did not graduate from an ARC-PA-accredited PA program. You can still apply as an Affiliate.":
+     s.role==="supporter"?"You can support SAPA as an Affiliate without being a PA.":"If you are a PA who does not qualify for Fellow or Associate, you can apply as an Affiliate.";
+    return result(id,"Affiliate membership",why,s.reason==="chapter"?'<p>'+link(guide,"See how to select ARMY (opens in a new tab)")+'</p>':"");
+  }
+  if(id==="compare"){
+    const fromArmy=s.role==="army"||s.role==="former";
+    const intro=fromArmy?"Fellow is your recommended category. Your federal PA work may also qualify you for the Federally Employed or Retired PA category.":"SAPA’s bylaws list DoD civilian PAs under both categories. You graduated from an ARC-PA-accredited PA program, are a current AAPA member, and have selected ARMY as your constituent chapter.";
+    return {title:"Compare Fellow and Federal PA membership",options:[],body:'<p>'+intro+'</p><section class="compare"><h3>Fellow</h3><p>'+rights.fellow+'</p></section><section class="compare"><h3>Federally Employed or Retired PA</h3><p>'+rights.federal+'</p></section><p>The SAPA Board selects the Society’s delegates to the AAPA House of Delegates. The SAPA Membership Director, the Board of Directors, or both must approve your application.</p><p>'+link(join,"See current dues and how to join","cta")+'</p><p>'+link(help,"Ask SAPA Membership about these categories")+'</p>'};
+  }
+ }}
 }
-const history=[];
-const finder=document.getElementById('finder');
-function render(focus){
- const answers=Object.fromEntries(history);
- const s=decide(answers);
- let content='';
- if(s.q){
-  const [title,choices,help]=questions[s.q];
-  content='<p class="eyebrow">Question '+(history.length+1)+'</p><h1 id="step-title" tabindex="-1">'+title+'</h1>'+
-   (help?'<p class="help" id="step-help">'+help+'</p>':'')+
-   (s.q==='chapter'?'<div class="links"><a aria-label="How to check or select ARMY in AAPA (opens in a new tab)" href="'+chapterGuide+'" target="_blank" rel="noopener">How to check or select ARMY in AAPA</a></div>':'')+
-   '<div class="choices '+(choices.length===2?'binary':s.q==='role'?'roles':'')+'" role="group" aria-labelledby="step-title"'+(help?' aria-describedby="step-help"':'')+'>'+
-   choices.map(([value,label])=>'<button type="button" data-answer="'+value+'">'+label+'</button>').join('')+'</div>';
- }else if(s.r==='contact'){
-  const detail=answers.grad==='unsure'?'If you are unsure whether your PA program was ARC-PA accredited when you graduated, SAPA Membership can help you check. Affiliate remains an option if you do not qualify for Fellow or Associate.'
-   :'If you are not sure which role fits, tell SAPA Membership about your training, service, and PA work so they can help you choose.';
-  content='<p class="eyebrow">Your next step</p><h1 id="step-title" tabindex="-1">Talk with SAPA Membership</h1><p>'+detail+'</p><a class="action" href="'+contact+'" target="_top">Contact SAPA Membership</a>';
- }else if(s.r==='dodoptions'||s.r==='dodassociate'){
-  const bothOptions=s.r==='dodoptions';
-  const title=bothOptions?'Fellow or Federal PA':'Associate may fit';
-  const detail=bothOptions?'The bylaws list current and retired DoD civilian PAs under both Fellow and Federal PA. Your accredited PA education and AAPA membership with ARMY selected support both options. Compare their rights or ask Membership which category fits.'
-   :'The bylaws include DoD civilian PAs under Fellow. If you meet the other Fellow requirements but are not a current AAPA member or have not selected ARMY, Associate may fit. Membership can help confirm.';
-  content='<p class="eyebrow">Membership options</p><h1 id="step-title" tabindex="-1">'+title+'</h1><p>'+detail+'</p><div class="links">'+(bothOptions?'<a class="action" href="'+join+'#fellow" target="_top">Fellow details</a><a class="action" href="'+join+'#federal-pa" target="_top">Federal PA details</a>':'<a class="action" href="'+join+'#associate" target="_top">Associate details</a>')+'<a href="'+contact+'" target="_top">Contact SAPA Membership</a></div>';
- }else{
-  const [name,anchor,details]=categories[s.r];
-  content='<p class="eyebrow">Recommended membership</p><h1 id="step-title" tabindex="-1">'+name+'</h1><p>'+resultReason(answers,s.r)+'</p><div class="links"><a class="action" href="'+join+'#'+anchor+'" target="_top">See eligibility and current dues</a></div>'+
-    '<h2 style="margin-top:12px">Member rights</h2><ul>'+details.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+function finish(s,card,reason){return {...s,step:"result",card,reason};}
+function next(s,pick){
+ switch(s.step){
+ case "student":return {...s,step:pick==="yes"?"ipap":"role"};
+ case "ipap":return finish({...s,role:pick==="yes"?"ipap":"otherStudent"},"student");
+ case "role":return pick==="unsure"?{step:"contact"}:["supporter","other"].includes(pick)?finish({...s,role:pick},"affiliate"):{step:"accreditation",role:pick};
+ case "accreditation":return pick==="unsure"?{step:"contact",reason:"education"}:pick==="no"?finish(s,"affiliate","education"):{...s,step:"aapa"};
+ case "aapa":return pick==="yes"?{...s,step:"chapter"}:finish(s,["army","former","dod"].includes(s.role)?"associate":"affiliate","aapa");
+ case "chapter":
+  if(pick==="no")return finish(s,["army","former","dod"].includes(s.role)?"associate":"affiliate","chapter");
+  return finish(s,{army:"fellow",former:"fellow",dod:"compare",federal:"federal",civilian:"civilian"}[s.role]);
+ case "result":return {...s,step:"compare",note:undefined};
+ case "compare":
+  if(pick==="neither")return finish(s,"fellow");
+  if(pick==="unsure")return finish({...s,note:"If you have questions about another category, "+link(help,"contact SAPA Membership")+"."},"fellow");
+  return finish(s,"compare");
  }
- if(s.r&&s.r!=='contact')content+='<p class="help" style="margin-top:12px">SAPA reviews all applications. <a href="'+bylaws+'" target="_top">See Article X of the bylaws</a>.</p>';
- if(['fellow','dodoptions','dodassociate'].includes(s.r))content+=fellowEligibility;
- if(history.length)content+='<div class="secondary"><button type="button" data-nav="back">Back</button><button type="button" data-nav="reset">Start over</button></div>';
- finder.innerHTML=content;
- if(focus)finder.querySelector('#step-title').focus();
 }
-finder.addEventListener('click',event=>{
- const button=event.target.closest('button');
- if(!button)return;
- if(button.dataset.nav==='back')history.pop();
- else if(button.dataset.nav==='reset')history.length=0;
- else if(button.dataset.answer){
-  const q=decide(Object.fromEntries(history)).q;
-  if(!q||!questions[q][1].some(([value])=>value===button.dataset.answer))return;
-  history.push([q,button.dataset.answer]);
- }
+function render(focus=false){
+ const v=view(state);
+ const label=state.step==="result"&&!["compare"].includes(state.card)?'<p class="tag">'+(state.card==="associate"&&state.role==="dod"?"Category to consider":"Your membership category")+'</p>':"";
+ root.innerHTML=label+'<h2 tabindex="-1">'+v.title+'</h2>'+v.body+
+ (v.options.length?'<div class="options">'+v.options.map(([id,t])=>'<button type="button" data-choice="'+id+'">'+t+'</button>').join("")+'</div>':"")+
+ (history.length?'<nav class="nav" aria-label="Finder controls"><button type="button" data-action="back">Back</button><button type="button" data-action="reset">Start over</button></nav>':"");
+ if(focus)root.querySelector("h2").focus();
+}
+root.addEventListener("click",event=>{
+ const b=event.target.closest("button");if(!b)return;
+ if(b.dataset.choice){history.push(state);state=next(state,b.dataset.choice);}
+ if(b.dataset.action==="back"&&history.length)state=history.pop();
+ if(b.dataset.action==="reset"){state={...start};history=[];}
  render(true);
 });
-render(false);
+render();
 </script>
-</body>
-</html>
+</body></html>
