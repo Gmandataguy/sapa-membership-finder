@@ -63,31 +63,24 @@ const questions={
   ['fed','PA for another federal service or agency (VA, Navy, Air Force, etc.), current or retired'],
   ['civilian','Civilian PA with no military affiliation who does not qualify as a Federal PA'],
   ['dod','Current or retired DoD civilian PA'],
-  ['separated','Former Army PA who separated without retiring'],
+  ['separated','Former commissioned Army PA who separated without retiring'],
   ['affiliate_pa','PA who does not fit one of the categories above'],
   ['supporter','Not a PA, but want to support SAPA'],
   ['other','Not sure']
- ],'Retired as an Army PA and now work for the VA? Start with the Army option. DoD civilian PAs have a separate option below.'],
- formerFederal:['Do you work as a PA for another federal agency or service, or did you retire from one as a PA?',[
-  ['dod','Yes, as a DoD civilian PA'],
-  ['fed','Yes, with another federal agency or service (for example, VA)'],
-  ['no','No'],
-  ['unsure','Not sure']
- ],'Answer based on your PA work after leaving the Army.'],
+ ],'If you served as a commissioned Army PA, choose the Army option that fits your service, even if you now work as a federal civilian PA.'],
  grad:['Did you graduate from an ARC-PA-accredited PA program?',[...yesno,['unsure','Not sure']]],
  aapa:['Are you currently an AAPA member?',yesno],
  chapter:['Is ARMY selected for House of Delegates representation on your AAPA profile?',yesno]
 };
 // Article X §§ III–VI, X–XII, adopted July 12, 2025.
-function effectiveRole(a){return a.role==='separated'?a.formerFederal:a.role;}
+function effectiveRole(a){return a.role==='separated'?'army':a.role;}
 function decide(a){
  if(!a.student)return {q:'student'};
  if(a.student==='yes')return a.ipap?{r:a.ipap==='yes'?'ipap':'nonipap'}:{q:'ipap'};
  if(!a.role)return {q:'role'};
- if(a.role==='separated'&&!a.formerFederal)return {q:'formerFederal'};
  const role=effectiveRole(a);
  if(role==='other'||role==='unsure')return {r:'contact'};
- if(['no','supporter','affiliate_pa'].includes(role))return {r:'affiliate'};
+ if(['supporter','affiliate_pa'].includes(role))return {r:'affiliate'};
  if(!a.grad)return {q:'grad'};
  if(a.grad==='unsure')return {r:'contact'};
  if(a.grad==='no')return {r:'affiliate'};
@@ -109,7 +102,6 @@ function resultReason(a,r){
  if(r==='civilian')return 'Your civilian PA background, accredited PA education, and AAPA membership with ARMY selected point to Civilian Component membership.';
  if(role==='supporter')return 'You can support SAPA as an Affiliate without being a PA.';
  if(role==='affiliate_pa')return 'Affiliate is open to PAs who do not qualify for Fellow or Associate membership.';
- if(role==='no')return 'You can apply as an Affiliate after separating from the Army without retiring. Based on your answers, the Army and federal PA categories do not fit.';
  if(a.grad==='no')return 'You can apply as an Affiliate. Fellow, Associate, Federal PA, and Civilian Component require graduation from an ARC-PA-accredited PA program. Affiliate does not.';
  const missing=a.aapa==='no'?'you are not currently an AAPA member':'ARMY is not selected on your AAPA profile';
  const other=role==='army'?'Fellow':role==='fed'?'Federal PA':'Civilian Component';
